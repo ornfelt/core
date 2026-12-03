@@ -3498,12 +3498,10 @@ bool Player::AddSpell(uint32 spellId, bool active, bool learning, bool dependent
     bool cannotSupercede = false;
 
     // fixes Nature's Grasp displaying as not learned on talent interface after learning next rank
-#if SUPPORTED_CLIENT_BUILD <= CLIENT_BUILD_1_7_1
     if (uint32 firstRank = sSpellMgr.GetFirstSpellInChain(spellId))
         if (uint32 nextRank = sSpellMgr.GetSpellBookSuccessorSpellId(firstRank))
             if (GetTalentSpellPos(firstRank) && !GetTalentSpellPos(nextRank))
                 cannotSupercede = true;
-#endif
 
     PlayerSpellMap::iterator itr = m_spells.find(spellId);
     if (itr != m_spells.end())
@@ -5784,6 +5782,12 @@ void Player::UpdateSpellTrainedSkills(uint32 spellId, bool apply)
     {
         if (apply)
         {
+            if (!sSkillLineStore.LookupEntry(skillLearnInfo->skill))
+                return;
+
+            if (!GetSkillRaceClassInfo(skillLearnInfo->skill, GetRace(), GetClass()))
+                return;
+
             uint16 value = std::max(skillLearnInfo->value, GetSkillValuePure(skillLearnInfo->skill));
             uint16 max = std::max((!skillLearnInfo->maxvalue ? GetSkillMaxForLevel() : skillLearnInfo->maxvalue), GetSkillMaxPure(skillLearnInfo->skill));
             SetSkill(skillLearnInfo->skill, value, max, skillLearnInfo->step);
@@ -17607,7 +17611,8 @@ Creature* Player::SummonPossessedMinion(uint32 creatureId, uint32 spellId, float
     pCreature->SetWalk(IsWalking(), true);                                    // sync the walking state with the summoner
     SetCharmGuid(pCreature->GetObjectGuid());                                 // save guid of charmed creature
     pCreature->SetWorldMask(GetWorldMask());
-    pCreature->Summon(TEMPSUMMON_TIMED_DEATH_AND_DEAD_DESPAWN, duration);     // add to map
+    TempSummonType despawnType = pCreature->GetInvincibilityHpThreshold() ? TEMPSUMMON_TIMED_COMBAT_OR_DEAD_DESPAWN : TEMPSUMMON_TIMED_DEATH_AND_DEAD_DESPAWN;
+    pCreature->Summon(despawnType, duration);                                 // add to map
     IncrementSummonCounter();
     UnsummonPetTemporaryIfAny();
     GetCamera().SetView(pCreature); // modify camera view to the creature view
@@ -19577,8 +19582,8 @@ float Player::GetReputationPriceDiscount(Creature const* pCreature, bool taxi) c
  */
 bool Player::IsSpellFitByClassAndRace(uint32 spellId, uint32* pReqlevel /*= nullptr*/) const
 {
-    uint32 racemask  = GetRaceMask();
-    uint32 classmask = GetClassMask();
+    uint32 const racemask  = GetRaceMask();
+    uint32 const classmask = GetClassMask();
 
     SkillLineAbilityMapBounds bounds = sSpellMgr.GetSkillLineAbilityMapBoundsBySpellId(spellId);
     if (bounds.first == bounds.second)
@@ -19595,30 +19600,28 @@ bool Player::IsSpellFitByClassAndRace(uint32 spellId, uint32* pReqlevel /*= null
         if (abilityEntry->classmask && (abilityEntry->classmask & classmask) == 0)
             continue;
 
-        SkillRaceClassInfoMapBounds bounds = sSpellMgr.GetSkillRaceClassInfoMapBounds(abilityEntry->skillId);
-        for (SkillRaceClassInfoMap::const_iterator itr = bounds.first; itr != bounds.second; ++itr)
+        SkillRaceClassInfoEntry const* skillRCEntry = GetSkillRaceClassInfo(abilityEntry->skillId, GetRace(), GetClass());
+        if (skillRCEntry)
         {
-            SkillRaceClassInfoEntry const* skillRCEntry = itr->second;
-            if ((skillRCEntry->raceMask & racemask) && (skillRCEntry->classMask & classmask))
-            {
-                if (skillRCEntry->flags & ABILITY_SKILL_NONTRAINABLE)
-                    return false;
+            if (skillRCEntry->flags & ABILITY_SKILL_NONTRAINABLE)
+                return false;
 
-                if (pReqlevel)                              // show trainers list case
+            if (pReqlevel)                              // show trainers list case
+            {
+                if (skillRCEntry->reqLevel)
                 {
-                    if (skillRCEntry->reqLevel)
-                    {
-                        *pReqlevel = skillRCEntry->reqLevel;
-                        return true;
-                    }
-                }
-                else                                        // check availble case at train
-                {
-                    if (skillRCEntry->reqLevel && GetLevel() < skillRCEntry->reqLevel)
-                        return false;
+                    *pReqlevel = skillRCEntry->reqLevel;
+                    return true;
                 }
             }
+            else                                        // check availble case at train
+            {
+                if (skillRCEntry->reqLevel && GetLevel() < skillRCEntry->reqLevel)
+                    return false;
+            }
         }
+        else
+            return false;
 
         return true;
     }
@@ -20618,6 +20621,7 @@ void Player::_LoadSkills(std::unique_ptr<QueryResult> result)
             if (!pSkill)
             {
                 sLog.Out(LOG_BASIC, LOG_LVL_ERROR, "Character %u has skill %u that does not exist.", GetGUIDLow(), skill);
+                CharacterDatabase.PExecute("DELETE FROM `character_skills` WHERE `guid` = '%u' AND `skill` = '%u' ", GetGUIDLow(), skill);
                 continue;
             }
 
@@ -20625,6 +20629,7 @@ void Player::_LoadSkills(std::unique_ptr<QueryResult> result)
             if (!rcEntry)
             {
                 sLog.Out(LOG_BASIC, LOG_LVL_ERROR, "Character %u has forbidden skill %u for his race/class combination", GetGUIDLow(), skill);
+                CharacterDatabase.PExecute("DELETE FROM `character_skills` WHERE `guid` = '%u' AND `skill` = '%u' ", GetGUIDLow(), skill);
                 continue;
             }
 

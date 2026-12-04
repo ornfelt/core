@@ -199,7 +199,7 @@ void WanderNodeMgr::Load()
         // Never into the enemy faction's capitals.
         if (AreaEntry const* zone = AreaEntry::GetById(node.zoneId))
         {
-            if (zone->Flags & AREA_FLAG_CAPITAL)
+            if (zone->Flags & AREA_FLAG_LINKED_CHAT)
             {
                 uint32 capitalFlag = WANDER_NODE_FLAG_NONE;
                 if (zone->Team == AREATEAM_ALLY)

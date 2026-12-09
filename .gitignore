@@ -37,6 +37,7 @@ cmake-build-*
 #
 /bin/
 /build/
+/build_release/
 /run/
 /opt/
 tags

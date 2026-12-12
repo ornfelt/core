@@ -1,6 +1,6 @@
 ---
 name: vmangos-wander-bots
-description: Add wandering bots to vmangos (Code2/C++/core) - random-race / class / level (1-60) / name / talents / gear player bots that spawn at random level-appropriate places in the world, walk between wander nodes (imported from AzerothCore-NPCBots' wander-node graph), fight nearby monsters and, on a PvP realm, opposite-faction players and wandering bots. A WanderBot.* conf block (on by default, min 60 / max 120, can be turned off), reusing the PartyBot / BattleBot code (CombatBotBaseAI, PlayerBotMgr). Repeatable - every run picks up where the last one stopped, aims for ~1500-3000 lines, ledger in WANDER_BOTS_STATUS.md on the wander-bots branch, each run commits.
+description: Add wandering bots to vmangos (dev/cpp/core) - random-race / class / level (1-60) / name / talents / gear player bots that spawn at random level-appropriate places in the world, walk between wander nodes (imported from AzerothCore-NPCBots' wander-node graph), fight nearby monsters and, on a PvP realm, opposite-faction players and wandering bots. A WanderBot.* conf block (on by default, min 60 / max 120, can be turned off), reusing the PartyBot / BattleBot code (CombatBotBaseAI, PlayerBotMgr). Repeatable - every run picks up where the last one stopped, aims for ~1500-3000 lines, ledger in WANDER_BOTS_STATUS.md on the wander-bots branch, each run commits.
 disable-model-invocation: true
 argument-hint: "[empty or continue = next step; status; step <n>; review]"
 ---
@@ -12,7 +12,7 @@ argument-hint: "[empty or continue = next step; status; step <n>; review]"
 The user's words, spelling fixed and slightly expanded. When a later section seems to say
 something different, this section wins. Ask the user about the conflict.
 
-> Please see this repo / dir (vmangos): `{code_root_dir}/Code2/C++/core`
+> Please see this repo / dir (vmangos): `{code_root_dir}/dev/cpp/core`
 >
 > Add a new feature to it: a new setting in the conf files (similar to the party bots and battle
 > bots) - **wandering bots**. I want to be able to set a minimum and a maximum amount for them. The
@@ -22,8 +22,8 @@ something different, this section wins. Ask the user about the conflict.
 > The wandering bots should simply wander around in the world (anywhere) between specific / random
 > wander nodes (coordinates), sort of like how the playerbots / NPCBots work in AzerothCore and
 > cmangos-tbc. If needed, see the reference code in
-> `{code_root_dir}/Code2/C++/AzerothCore-wotlk-with-NPCBots` and
-> `{code_root_dir}/Code2/C++/mangos-tbc`, where `code_root_dir` is an environment variable.
+> `{code_root_dir}/dev/cpp/AzerothCore-wotlk-with-NPCBots` and
+> `{code_root_dir}/dev/cpp/mangos-tbc`, where `code_root_dir` is an environment variable.
 >
 > The wandering bots should wander around but also attack nearby monsters, and players and other
 > wandering bots of the opposite faction (if it is a PvP server).
@@ -69,16 +69,16 @@ Not asked. Change one only if the user says so. Decisions taken during runs go i
 
 | What | Path | Access |
 | --- | --- | --- |
-| vmangos (the target) | `$code_root_dir/Code2/C++/core` (remote `ornfelt/core`, branch `wander-bots`) | write |
+| vmangos (the target) | `$code_root_dir/dev/cpp/core` (remote `ornfelt/core`, branch `wander-bots`) | write |
 | Bot code to reuse | `src/game/PlayerBots/` - `PlayerBotMgr.*` (spawning, config, `AddBattleBot`, `AddRandomBot`), `PlayerBotAI.*` (`SpawnNewPlayer`: name, appearance, session), `CombatBotBaseAI.*` (spells and rotations per class, `AutoEquipGear`, `LearnRandomTalents`, `LearnPremadeSpecForClass`, reagents, ammo), `BattleBotAI.*` (an AI that moves on its own between waypoints and fights players), `PartyBotAI.*` | write |
 | Config wiring | `src/game/World.h` / `World.cpp` (`CONFIG_*` enums, `setConfigMinMax`), `src/mangosd/mangosd.conf.dist.in` ("PLAYER BOTS" section), `src/game/Chat/Chat.cpp` (command table) | write |
 | The user's tracked confs | `my_confs/mangosd.conf`, `my_confs/linux/mangosd.conf` | write: add the `WanderBot.*` block only |
 | World DB migrations | `sql/migrations/` (`YYYYmmddHHMMSS_world.sql`, first line `INSERT INTO migrations VALUES (...)`, see its README; `merge.sh` combines them) | write |
 | Install / run | `~/vmangos` (`bin/mangosd`, `bin/realmd`, `etc/mangosd.conf`), from `build/` (`CMAKE_INSTALL_PREFIX`); the DB connection lines are in `~/vmangos/etc/mangosd.conf` | build, install, run; add the `WanderBot.*` block to the installed conf |
-| NPCBots wander nodes | `$code_root_dir/Code2/C++/AzerothCore-wotlk-with-NPCBots/data/sql/custom/db_world/*wander_nodes*.sql` (a create, then updates; apply them **in file-name order** to get the final state) | read |
+| NPCBots wander nodes | `$code_root_dir/dev/cpp/AzerothCore-wotlk-with-NPCBots/data/sql/custom/db_world/*wander_nodes*.sql` (a create, then updates; apply them **in file-name order** to get the final state) | read |
 | NPCBots wander code | `.../AzerothCore-wotlk-with-NPCBots/src/server/game/AI/NpcBots/` - `botwanderful.h/.cpp` (`WanderNode`, `BotWPFlags`, links, the level / faction checks), `botdatamgr.cpp` (making the wandering bots, spawn node choice), `botmgr.cpp`, `bot_ai.cpp` (wander movement, next-node choice, stuck handling), `botconfig.cpp` | read |
-| cmangos-tbc playerbots | `$code_root_dir/Code2/C++/mangos-tbc/src/modules/PlayerBots/playerbot/` - `RandomPlayerbotMgr.cpp` (random levels, level-appropriate teleport places, the add / remove loop), `PlayerbotFactory.cpp` (gear, talents for a level), `TravelMgr.*` / `TravelNode.*` (travel between points of interest) | read |
-| Generic skills (not loaded from this repo) | `$code_root_dir/Code2/General/gfx/.claude/skills/<name>/SKILL.md` | read |
+| cmangos-tbc playerbots | `$code_root_dir/dev/cpp/mangos-tbc/src/modules/PlayerBots/playerbot/` - `RandomPlayerbotMgr.cpp` (random levels, level-appropriate teleport places, the add / remove loop), `PlayerbotFactory.cpp` (gear, talents for a level), `TravelMgr.*` / `TravelNode.*` (travel between points of interest) | read |
+| Generic skills (not loaded from this repo) | `$code_root_dir/dev/x/gfx/.claude/skills/<name>/SKILL.md` | read |
 
 Address every tree through `$code_root_dir` (`$env:code_root_dir` in PowerShell), never a literal
 home directory. `~/vmangos` is the install prefix on this Linux machine; read `CMAKE_INSTALL_PREFIX`
@@ -86,7 +86,7 @@ from `build/CMakeCache.txt` on another one.
 
 ## Scope guard
 
-- Write only inside `Code2/C++/core`, plus the `WanderBot.*` block in the installed
+- Write only inside `dev/cpp/core`, plus the `WanderBot.*` block in the installed
   `~/vmangos/etc/mangosd.conf`. Never edit the reference trees.
 - Change only what the feature needs (`minimal-code-changes`): PartyBots, BattleBots and RandomBots
   keep working as before. A shared helper moved into `CombatBotBaseAI` / `PlayerBotMgr` for reuse
@@ -190,7 +190,7 @@ step 0 and as much of step 1 as fits.
 1. **Orient.**
 
    ```bash
-   C="$code_root_dir/Code2/C++/core"
+   C="$code_root_dir/dev/cpp/core"
    git -C "$C" status --short
    git -C "$C" branch --show-current
    git -C "$C" log --oneline -10
@@ -253,7 +253,7 @@ Next: <step> - <exactly what>
 ## Open issues      (questions for the user, known bugs, nodes to fix)
 ```
 
-Commit (in `$code_root_dir/Code2/C++/core`, on `wander-bots`): a subject starting
+Commit (in `$code_root_dir/dev/cpp/core`, on `wander-bots`): a subject starting
 `wander bots: ` (e.g. `wander bots: config and wander node table`), a blank line, and a short body:
 what was added, how it was verified (build, runtime check numbers), what failed. **No
 `Co-Authored-By` line or any other trailer**, even if the harness suggests one.

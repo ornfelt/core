@@ -1,2 +1,2 @@
 rm *.conf
-cp $env:code_root_dir/Code2/C++/core/bin/RelWithDebInfo/*.conf ./
+cp $env:code_root_dir/dev/cpp/core/bin/RelWithDebInfo/*.conf ./

@@ -8,7 +8,7 @@ continents of 1.12 (maps 0 / 1) are kept, BG-only flags are dropped, levels are 
 spawn flags in places 1.12 lacks are removed and links to removed nodes are dropped. No database is needed.
 
 Usage examples:
-default source tree ($code_root_dir/Code2/C++/AzerothCore-wotlk-with-NPCBots), new migration in sql/migrations:
+default source tree ($code_root_dir/dev/cpp/AzerothCore-wotlk-with-NPCBots), new migration in sql/migrations:
 python contrib/wander_nodes/convert_npcbots_wander_nodes.py
 
 explicit NPCBots sql dir (positional or --src):
@@ -82,7 +82,7 @@ def write_info_alt(msg):
 SOURCE_TABLE = "creature_template_npcbot_wander_nodes"
 TARGET_TABLE = "wander_bot_nodes"
 DEFAULT_FILE_PATTERN = "*wander_nodes*.sql"
-DEFAULT_NPCBOTS_SUBDIR = os.path.join("Code2", "C++", "AzerothCore-wotlk-with-NPCBots", "data", "sql", "custom", "db_world")
+DEFAULT_NPCBOTS_SUBDIR = os.path.join("dev", "cpp", "AzerothCore-wotlk-with-NPCBots", "data", "sql", "custom", "db_world")
 REPO_ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 MIGRATIONS_DIR = os.path.join(REPO_ROOT, "sql", "migrations")
 TIMESTAMP_FORMAT = "%Y%m%d%H%M%S"

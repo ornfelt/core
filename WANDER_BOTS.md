@@ -62,7 +62,7 @@ Select the bot, then `.wanderbot info` shows which node it is heading to, and `.
 With `WanderBot.PlayerMapInterval` set (5000 in `my_confs`), the server replaces the rows of `characters_playermap`
 (characters DB) with the online wandering bots at that interval, and empties the table at startup and shutdown. The
 table comes from `sql/migrations/20261020061142_characters.sql`. The vmangos playermap apps in
-`Code2/Python/wander_nodes_util` read it and show the bots as playerbots:
+`dev/py/wander_nodes_util` read it and show the bots as playerbots:
 
 ```
 playermap.ps1 vmangos        # py (default)

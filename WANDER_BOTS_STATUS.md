@@ -84,7 +84,7 @@ Next: step 7's rest - an in-game look with a 1.12 client (the user), then mark t
 - [x] 8 Playermap (2026-10-20, run 5, asked by the user): the server writes the online wandering bots to
       `characters_playermap` (characters DB, migration `20261020061142_characters.sql`) every
       `WanderBot.PlayerMapInterval` ms (default 0 = off; 5000 in `my_confs` and the run conf). The vmangos playermap
-      apps in `Code2/Python/wander_nodes_util` (`py_map/app_cmangos.py`, `js_map_tbc/server.js`,
+      apps in `dev/py/wander_nodes_util` (`py_map/app_cmangos.py`, `js_map_tbc/server.js`,
       `ts_map_tbc/src/server.ts`, a separate repo) read it and show the rows as playerbots. No php map exists for
       vmangos (the launcher allows php only for acore / tcore).
 

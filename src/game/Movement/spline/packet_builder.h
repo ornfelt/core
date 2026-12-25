@@ -20,6 +20,8 @@
 #ifndef MANGOSSERVER_PACKET_BUILDER_H
 #define MANGOSSERVER_PACKET_BUILDER_H
 
+#include "Common.h"
+
 class ByteBuffer;
 
 namespace WorldPackets { namespace Movement { class MonsterMove; } }

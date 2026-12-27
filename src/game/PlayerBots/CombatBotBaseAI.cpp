@@ -2891,7 +2891,7 @@ SpellCastResult CombatBotBaseAI::DoCastSpell(Unit* pTarget, SpellEntry const* pS
         me->StopMoving();
 
     if ((result == SPELL_FAILED_NEED_AMMO_POUCH ||
-        result == SPELL_FAILED_ITEM_NOT_READY) &&
+        result == SPELL_FAILED_REAGENTS) &&
         pSpellEntry->Reagent[0])
     {
         if (Item* pItem = me->GetItemByPos(INVENTORY_SLOT_BAG_0, INVENTORY_SLOT_ITEM_START))

@@ -40,7 +40,7 @@ void IO::Networking::AsyncSocketAcceptor::ClosePortAndStopAcceptingNewConnection
 std::unique_ptr<IO::Networking::AsyncSocketAcceptor> IO::Networking::AsyncSocketAcceptor::CreateAndBindServer(IO::IoContext* ctx, std::string const& bindIpStr, uint16_t port)
 {
     nonstd::optional<IpAddress> maybeBindIp = IpAddress::TryParseFromString(bindIpStr);
-    if (!maybeBindIp.has_value())
+    if (!maybeBindIp.has_value() || maybeBindIp->GetType() != IpAddress::Type::IPv4) // the listener is IPv4 only
     {
         sLog.Out(LOG_NETWORK, LOG_LVL_ERROR, "Fail to parse IP '%s'", bindIpStr.c_str());
         return nullptr;

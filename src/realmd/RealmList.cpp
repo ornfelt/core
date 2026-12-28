@@ -216,7 +216,7 @@ void RealmList::UpdateRealms(bool init)
             }
 
             auto localSubnetMaskIp = IO::Networking::IpAddress::TryParseFromString(localSubnetMaskString);
-            if (!localSubnetMaskIp)
+            if (!localSubnetMaskIp || localSubnetMaskIp->GetType() != IO::Networking::IpAddress::Type::IPv4)
             {
                 sLog.Out(LOG_BASIC, LOG_LVL_ERROR, "Could not parse localSubnetMask: %s for realm \"%s\" (id %d) will skip realm update.", localSubnetMaskString.c_str(), name.c_str(), realmId);
                 continue;

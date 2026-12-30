@@ -512,7 +512,13 @@ void Antispam::ApplySanction(MessageBlock& messageBlock, uint32 detectType, uint
     }
 
     Mute(messageBlock.fromAccount);
-    ChannelMgr::AnnounceBothFactionsChannel("ChatSpam", messageBlock.fromGuid, messageBlock.msg.c_str());
+
+    // This runs on the antispam worker thread, while channels and sessions
+    // can only be touched on the world thread, so announce and ban there.
+    sWorld.GetMessager().AddMessage([fromGuid = messageBlock.fromGuid, msg = messageBlock.msg](World* /*world*/)
+    {
+        ChannelMgr::AnnounceBothFactionsChannel("ChatSpam", fromGuid, msg.c_str());
+    });
 
     static SqlStatementID insDetect;
     SqlStatement stmt = LoginDatabase.CreateStatement(insDetect, "INSERT INTO `antispam_detected` VALUES (?, 1, ?, ?) "
@@ -535,8 +541,11 @@ void Antispam::ApplySanction(MessageBlock& messageBlock, uint32 detectType, uint
             LogSpam(messageBlock, "BAN SANCTION");
             if (m_banEnabled)
             {
-                sWorld.BanAccount(messageBlock.fromAccount, 0, "Spam detect. See details in logs", "Antispam");
-                LoginDatabase.PExecute("DELETE FROM `antispam_detected` WHERE `id` = %u", messageBlock.fromAccount);
+                sWorld.GetMessager().AddMessage([fromAccount = messageBlock.fromAccount](World* world)
+                {
+                    world->BanAccount(fromAccount, 0, "Spam detect. See details in logs", "Antispam");
+                    LoginDatabase.PExecute("DELETE FROM `antispam_detected` WHERE `id` = %u", fromAccount);
+                });
             }
         }
     }

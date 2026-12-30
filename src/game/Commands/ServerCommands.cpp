@@ -150,15 +150,8 @@ bool ChatHandler::HandleAntiSpamAdd(char* args)
     }
     std::string word = wordStr;
 
-    uint32 ban = 0;
-    if (!ExtractUInt32(&args, ban))
-    {
-        PSendSysMessage("[AntiSpam]: No ban value given.");
-        return false;
-    }
-
-    LoginDatabase.PExecute("INSERT INTO `antispam_blacklist` (`word`, `ban`) VALUES('%s', %u);", word.c_str(), ban);
-    PSendSysMessage("[AntiSpam]: Word %s with ban value %u added to antispam_blacklist table.", word.c_str(), ban);
+    LoginDatabase.PExecute("INSERT INTO `antispam_blacklist` (`word`) VALUES('%s');", word.c_str());
+    PSendSysMessage("[AntiSpam]: Word %s added to antispam_blacklist table.", word.c_str());
 
     return true;
 }

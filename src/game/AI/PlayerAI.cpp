@@ -340,7 +340,7 @@ void PlayerControlledAI::UpdateAI(uint32 const uiDiff)
         {
             // Toggle auto shot for hunters.
             if (me->HasSpell(75) && !me->GetCurrentSpell(CURRENT_AUTOREPEAT_SPELL))
-                me->CastSpell(victim, 75, true);
+                me->CastSpell(victim, 75, false);
 
             // Since we are going to do something usableSpells [0, urand (0, usableSpells.size () - 1)], we must have at least one element.
             if (usableSpells.empty())
